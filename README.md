@@ -9,9 +9,9 @@ A full-stack helpdesk ticketing platform designed to streamline issue reporting,
 ## 🔐 Test Credentials
 To explore the application without registering, use the following credentials:
 
-**Admin Account** (Full access to manage all complaints and system settings)
-* **Email:** `sem@Admin.com`
-* **Password:** `12345`
+Admin Login
+- Email: admin@helpdesk.demo
+- Password: HelpdeskDemo@2026
 
 **Standard User Account** (Create and track personal complaints)
 * *Feel free to register a new user account via the Sign-Up page to test user flows.*
