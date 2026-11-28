@@ -2,7 +2,7 @@ import { create } from "zustand";
 import axios from "axios";
 import * as signalR from "@microsoft/signalr";
 
-const API_URL = "http://helpdeskapi-sem.somee.com";
+const API_URL = "https://helpdeskapi-sem.somee.com";
 
 const useComplaintStore = create((set, get) => ({
   complaints: [],
@@ -13,23 +13,29 @@ const useComplaintStore = create((set, get) => ({
     set({ isLoading: true, error: null });
 
     try {
-      console.log("Token passed to fetchComplaints:", !!token);
-
-      const response = await axios.get(
-        "https://helpdeskapi-sem.somee.com/api/Complaints",
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
+      const response = await axios.get(`${API_URL}/api/Complaints`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
         },
-      );
+      });
 
       console.log("Complaints received:", response.data);
 
-      set({ complaints: response.data, isLoading: false });
+      set({
+        complaints: response.data,
+        isLoading: false,
+      });
     } catch (err) {
-      console.error("Fetch error:", err.response?.status, err.response?.data);
-      set({ error: "Failed to load complaints.", isLoading: false });
+      console.error(
+        "Fetch error:",
+        err.response?.status,
+        err.response?.data || err.message,
+      );
+
+      set({
+        error: "Failed to load complaints.",
+        isLoading: false,
+      });
     }
   },
 
@@ -42,7 +48,9 @@ const useComplaintStore = create((set, get) => ({
           solution: solutionText,
         },
         {
-          headers: { Authorization: `Bearer ${token}` },
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
         },
       );
 
@@ -52,26 +60,41 @@ const useComplaintStore = create((set, get) => ({
         ),
       }));
     } catch (err) {
-      console.error("Update Failed", err);
+      console.error(
+        "Update Failed:",
+        err.response?.status,
+        err.response?.data || err.message,
+      );
     }
   },
 
   deleteComplaint: async (id, token) => {
     try {
       await axios.delete(`${API_URL}/api/Complaints/${id}`, {
-        headers: { Authorization: `Bearer ${token}` },
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
       });
 
       set((state) => ({
         complaints: state.complaints.filter((c) => c.id !== id),
       }));
     } catch (err) {
-      console.error("Delete failed", err);
+      console.error(
+        "Delete failed:",
+        err.response?.status,
+        err.response?.data || err.message,
+      );
     }
   },
 
   initializeSignalR: () => {
-    if (window.signalRConnection) return;
+    if (
+      window.signalRConnection &&
+      window.signalRConnection.state !== signalR.HubConnectionState.Disconnected
+    ) {
+      return;
+    }
 
     const connection = new signalR.HubConnectionBuilder()
       .withUrl(`${API_URL}/complaintHub`)
@@ -90,7 +113,9 @@ const useComplaintStore = create((set, get) => ({
 
         if (alreadyExists) return state;
 
-        return { complaints: [newComplaint, ...state.complaints] };
+        return {
+          complaints: [newComplaint, ...state.complaints],
+        };
       });
     });
 
@@ -106,8 +131,12 @@ const useComplaintStore = create((set, get) => ({
 
     connection
       .start()
-      .then(() => console.log("SignalR Connected Successfully!"))
-      .catch((err) => console.error("SignalR Connection Error:", err));
+      .then(() => {
+        console.log("SignalR Connected Successfully to Somee!");
+      })
+      .catch((err) => {
+        console.error("SignalR Connection Error:", err);
+      });
   },
 }));
 
