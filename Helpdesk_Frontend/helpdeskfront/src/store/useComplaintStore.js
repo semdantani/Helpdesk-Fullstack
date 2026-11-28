@@ -79,6 +79,15 @@ const useComplaintStore = create((set, get) => ({
         return { complaints: [newComplaint, ...state.complaints] };
       });
     });
+    connection.on("ReceiveStatusUpdate", (updatedComplaint) => {
+      console.log("Live Status Update Received!", updatedComplaint);
+
+      set((state) => ({
+        complaints: state.complaints.map((c) =>
+          c.id === updatedComplaint.id ? { ...c, ...updatedComplaint } : c,
+        ),
+      }));
+    });
 
     connection
       .start()
